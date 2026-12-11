@@ -56,7 +56,7 @@ async function askGroq(prompt, { apiKey, model, fetchImplementation }) {
 
 function createAiSuggester({
   geminiApiKey,
-  geminiModel = 'gemini-2.5-flash',
+  geminiModel = 'gemini-3.5-flash-lite',
   groqApiKey,
   groqModel = 'llama-3.1-8b-instant',
   fetchImplementation = fetch,
