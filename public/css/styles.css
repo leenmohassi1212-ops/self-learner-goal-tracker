@@ -37,41 +37,10 @@
   --radius-pill: 999px;
 
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color-scheme: light dark;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-base: #0B1020;
-    --bg-surface: #151B2E;
-    --bg-subtle: #1F2740;
-    --bg-pressed: #29324D;
-    --bg-ink: #1F2A4D;
-    --text-primary: #F2F4F8;
-    --text-secondary: #A3ACBF;
-    --text-on-ink-label: #B9C6FF;
-    --text-disabled: #5A6478;
-    --text-placeholder: #8B94A8;
-    --accent: #4D6FFF;
-    --accent-hover: #6683FF;
-    --accent-pressed: #7F97FF;
-    --accent-text: #9DB0FF;
-    --accent-soft: #1E2A55;
-    --success: #4ADE80;
-    --success-soft: #12301F;
-    --warning: #FBBF24;
-    --warning-bar: #F59E0B;
-    --warning-soft: #33260F;
-    --danger: #F87171;
-    --danger-soft: #3A1717;
-    --danger-border: #5C2626;
-    --danger-text-strong: #FCA5A5;
-    --border: #2A3350;
-    --checkbox-border: #4A5578;
-    --dashed-border: #3A4466;
-    --track-ended: #2A3350;
-  }
-}
+/* Always light, like the v2 design canvas: the owner chose this on 2026-12-12 (the dark tokens in design.md are not used). */
 
 * { box-sizing: border-box; }
 
