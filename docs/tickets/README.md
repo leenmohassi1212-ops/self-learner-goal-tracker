@@ -7,7 +7,7 @@ Fourteen tickets, numbered in build order. Next week the model gets **one ticket
 1. **01 Project skeleton** — the boring one. Nothing is real until a page loads at a public address.
 2. **02 Database tables** — everything else writes to these.
 3. **03 Sign up and log in** — the spine starts here.
-4. **04 Password reset** — finishes R1 while auth is fresh; also the first real Brevo send.
+4. **04 Password reset** — finishes R1 while auth is fresh; also the first real Mailjet send.
 5. **05 Goal screen**
 6. **06 Tasks** — end of the first spine: sign in → set goal → add tasks.
 7. **07 Chosen person and confirmation** — the goal can now actually start.

@@ -39,9 +39,10 @@ Yes, unfinished self-paced learning is well documented, though these figures cov
 - **Supabase free tier:** reported to pause after about 7 days with no activity, and long-paused projects can be deleted. The hourly check should keep it active. ([SimpleBackups](https://simplebackups.com/blog/supabase-free-tier-paused))
 - **Brevo free tier:** 300 emails a day. ([Brevo help](https://help.brevo.com/hc/en-us/articles/208580669))
 - **Brevo with a Gmail sender is an unsolved risk.** We can't add authentication records to gmail.com, so warnings may fail authentication or land in spam. We found no source that settles this, so it has to be tested with a real send. ([Unspam](https://unspam.email/deliverability/brevo))
+- **Mailjet replaced Brevo on 2026-12-12** (`decisions.md`). Its free tier is reported as about 200 emails a day and 6,000 a month; confirm on Mailjet's own pricing page. The Gmail-sender spam risk above applies to Mailjet the same way, so the real send test still decides it.
 
 ## Still to do
 
 - Talk to at least three self-learners, and ask whether they would really name a person.
 - Find out what stickK's referee does.
-- Test a real Brevo send to Gmail and Outlook inboxes.
+- Test a real Mailjet send to Gmail and Outlook inboxes.

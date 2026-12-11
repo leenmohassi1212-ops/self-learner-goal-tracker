@@ -1,2 +1,11 @@
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Dependencies
+node_modules/
+
+# Secret keys: environment settings only, never in the repo (rules.md)
+.env
+
+# The local database made by npm run local
+.local-database/

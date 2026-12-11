@@ -5,7 +5,7 @@ The look and behaviour of every screen. Source of truth for layout is the v2 des
 **Design canvas (v2, current):** https://claude.ai/artifact/Vj2nqRSmvp1WXS5uaJJZcP
 **Figma file (v1, superseded):** https://www.figma.com/design/laIOka4SleP4JulAHQnG8N
 
-v1 designed 2026-11-12; v2 redesigned 2026-11-19, both before the Brevo test and the interviews — see `decisions.md`. Treat the visuals as a draft until both happen; the states and rules below stand either way. Where v1 images below differ from this text, the text and the v2 canvas win.
+v1 designed 2026-11-12; v2 redesigned 2026-11-19, both before the email-send test (now Mailjet) and the interviews — see `decisions.md`. Treat the visuals as a draft until both happen; the states and rules below stand either way. Where v1 images below differ from this text, the text and the v2 canvas win.
 
 ## What changed in v2 (2026-11-19)
 

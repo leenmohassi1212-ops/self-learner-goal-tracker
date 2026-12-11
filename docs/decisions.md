@@ -1,5 +1,11 @@
 # Decisions
 
+## 2026-12-12: email service changed from Brevo to Mailjet
+
+- **The owner asked to replace Brevo with Mailjet** while setting up the accounts to go live. Mailjet also sends from one verified address with no purchased domain and has a web API, so it is still called with Node's built-in fetch and no email library was added (`rules.md`). Resend was rejected because without an owned domain it only sends to the owner's own address, so chosen people would never get emails; Gmail directly was rejected because it needs a new library.
+- **What changed:** `server/email-sender.js` now calls Mailjet's Send API v3.1 with an API key and a secret key, and treats an email as sent only when Mailjet marks the message a success. The settings `BREVO_API_KEY` became `MAILJET_API_KEY` and `MAILJET_SECRET_KEY`; `EMAIL_SENDER_ADDRESS` stays. Four tests cover the sender. No requirement changed: the same emails go to the same people.
+- **The accepted cost:** a lower reported free limit (about 200 a day against Brevo's 300), which is still far above this project's volume, and the spam risk of a Gmail sender is untested for Mailjet just as it was for Brevo. Older entries below keep their history, with "now Mailjet" added where they name the email service.
+
 ## 2026-11-12: Task 04 — four states per screen, and the backlog
 
 - **All four states (empty, loading, error, full) are written into `design.md` in words** for every screen, as Task 04 requires. Loading and error share two patterns instead of five inventions. Mockups of both exist, but the words are the documentation.
@@ -10,11 +16,11 @@
 
 ## 2026-11-19: UI v2 — new colors, new font, error screen, fewer notes
 
-The owner asked for a more professional look. The screens were redone on a design canvas (link in `design.md`): navy ink plus one blue accent instead of violet, Plus Jakarta Sans instead of the system font, a dedicated error screen, completed tasks moved to the bottom of the task list, and the minor footnotes removed (each listed in `design.md`). No rule changed: every removed note was either repeated elsewhere or describes something the server enforces anyway, and the "estimate" label still sits beside every risk level (N3). Plus Jakarta Sans loads from Google Fonts, which is free (N10). Still a draft until the Brevo test and the interviews.
+The owner asked for a more professional look. The screens were redone on a design canvas (link in `design.md`): navy ink plus one blue accent instead of violet, Plus Jakarta Sans instead of the system font, a dedicated error screen, completed tasks moved to the bottom of the task list, and the minor footnotes removed (each listed in `design.md`). No rule changed: every removed note was either repeated elsewhere or describes something the server enforces anyway, and the "estimate" label still sits beside every risk level (N3). Plus Jakarta Sans loads from Google Fonts, which is free (N10). Still a draft until the email-send test (Brevo then, Mailjet now) and the interviews.
 
 ## 2026-11-12: screens designed early, in Figma
 
-The five screens were designed in Figma before the Brevo test and the interviews, out of Session Four's order, because the owner asked for the design now. The file also covers the states the requirements demand — waiting, completed, ended, person stopped, empty tasks, and the chosen person's confirm and stop results — as states of the five screens, not new ones, so A14 still holds. A second pass restyled everything onto design tokens: one violet accent, semantic green/amber/red only for risk and the 48-hour clock, WCAG AA contrast, light and dark. Tokens and rules live in `design.md`; images in `docs/design/`. The accepted cost is that the email test or the interviews may force a redesign, so the screens stay a draft until both happen.
+The five screens were designed in Figma before the email-send test (Brevo then, Mailjet now) and the interviews, out of Session Four's order, because the owner asked for the design now. The file also covers the states the requirements demand — waiting, completed, ended, person stopped, empty tasks, and the chosen person's confirm and stop results — as states of the five screens, not new ones, so A14 still holds. A second pass restyled everything onto design tokens: one violet accent, semantic green/amber/red only for risk and the 48-hour clock, WCAG AA contrast, light and dark. Tokens and rules live in `design.md`; images in `docs/design/`. The accepted cost is that the email test or the interviews may force a redesign, so the screens stay a draft until both happen.
 
 ## 2026-11-05: how this folder was written
 
@@ -41,8 +47,8 @@ The interview was cut short. The task was due in 40 minutes, so the model asked 
 - **The demo uses a prepared goal and triggers the real hourly check live.** The goal's last tick is set over 48 hours back in the database, and emails go only to addresses the project owner owns. The app needs no fake-time feature. The accepted cost is that the demo still depends on the emails arriving promptly and outside spam.
 - **An AI suggestion is text only.** A learner who likes it adds the task themselves, so no plan changes without a deliberate choice. The accepted cost is one extra step for the learner.
 - **Warnings go out at any hour.** 48 hours means 48 hours, with no overnight hold, because a hold would give the learner a grace period to exploit. The accepted cost is that an annoyed friend woken at night might click stop.
-- **Libraries: Express, pg, bcryptjs, express-session and connect-pg-simple; Node's own test runner and fetch.** Sessions come from widely used code because a mistake there could expose people's data (N2). Brevo is called through its web API. The accepted cost is two more libraries to learn. Anything further still needs asking (`rules.md`).
-- **Before any code: test real Brevo sends to Gmail and Outlook, then talk to at least three self-learners, then design the screens.** Either result could change the plan, so both come before building on it. The accepted cost is that some of the eight hours a week go to checks instead of code.
+- **Libraries: Express, pg, bcryptjs, express-session and connect-pg-simple; Node's own test runner and fetch.** Sessions come from widely used code because a mistake there could expose people's data (N2). The email service (Brevo when written, Mailjet since 2026-12-12) is called through its web API. The accepted cost is two more libraries to learn. Anything further still needs asking (`rules.md`).
+- **Before any code: test real email sends (Brevo when written, now Mailjet) to Gmail and Outlook, then talk to at least three self-learners, then design the screens.** Either result could change the plan, so both come before building on it. The accepted cost is that some of the eight hours a week go to checks instead of code.
 - **The hourly check needs a secret key (N12).** The key lives in environment settings on Render and GitHub, and the demo uses it too. The accepted cost is one more secret to keep in step in two places.
 - **Cut order: AI next step, the learner's own next-step pick, task reordering, the missed-deadline email.** These are furthest from the 48-hour warning. Password reset stays, because a lockout is the worst dead end. The accepted cost is that a tight finish loses the final email on the biggest failure.
 - **Working date for the final night: about 2026-12-31.** This counts eight weeks from today. Check it against the real course date, because the first docs are from mid-October.
@@ -64,7 +70,7 @@ Every remaining assumption was confirmed as drafted, so no `[ASSUMED]` tags are 
 - **A17:** the goal starts when the chosen person confirms. The accepted cost is that a slow confirmation shortens the time until the deadline.
 - **A20:** the learner can write tasks while waiting, but not tick them. The accepted cost is that work done before the confirmation is not counted.
 - **A9:** login is by email and password. The accepted cost is that protecting passwords is on us (N8).
-- **A10:** Express, Render, Supabase, Brevo and GitHub Actions, subject to the checks in `stack.md`.
+- **A10:** Express, Render, Supabase, Mailjet (Brevo until 2026-12-12) and GitHub Actions, subject to the checks in `stack.md`.
 - **A15:** the AI gets the goal, remaining tasks and career note only, and suggestions are not saved. The accepted cost is that it can repeat itself.
 - **A19:** sign-up asks for the name, and the timezone is read from the browser once. The accepted cost is that a move abroad shifts when the deadline passes.
 - **A12:** the code conventions in `rules.md`.

@@ -12,7 +12,7 @@ Decided: plain JavaScript and a small Node server, because it means fewer new th
 | Testing | Node's built-in test runner | Decided: nothing to install |
 | Hosting | Render, free tier | Free, runs a Node server, deploys from GitHub |
 | Database | Supabase, free tier, as a database only | Free hosted database |
-| Email | Brevo, free tier, called through its web API with Node's built-in fetch | Can send from a verified single address with no purchased domain; no email library needed |
+| Email | Mailjet, free tier, called through its Send API v3.1 with Node's built-in fetch (replaced Brevo on 2026-12-12, see `decisions.md`) | Can send from a verified single address with no purchased domain; no email library needed |
 | Scheduler | GitHub Actions, hourly | Free, and can run hourly |
 | AI next step | Gemini, Groq as backup | Decided in `scope.md`; both have free tiers |
 
@@ -33,7 +33,7 @@ Free limits change. `research.md` has what a quick search found, mostly from thi
 
 - Render's free tier reportedly sleeps after 15 minutes idle, so open the app a few minutes before the final-night demo.
 - Supabase's free tier reportedly pauses after about 7 days idle. The hourly check should keep it active.
-- **Biggest open risk:** does Brevo deliver to Gmail and Outlook from a single verified Gmail address without landing in spam? Test this first. If it fails, the warning emails, and so the whole consequence, fail with it.
+- **Biggest open risk:** does Mailjet deliver to Gmail and Outlook from a single verified Gmail address without landing in spam? Test this first. If it fails, the warning emails, and so the whole consequence, fail with it.
 - Not checked yet: does GitHub Actions run close enough to on time? Scheduled runs can start late.
 - Not checked yet: are the Gemini and Groq free tiers still available?
 - Not checked yet: does GitHub switch off scheduled runs after about 60 days without repo activity? That is close to the eight-week project.

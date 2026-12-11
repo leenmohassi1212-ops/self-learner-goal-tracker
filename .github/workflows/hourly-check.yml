@@ -1,0 +1,24 @@
+# Wakes the hourly check once an hour, sending the secret key (N12). No logic of its own (architecture.md).
+# Needs two repository secrets: APP_URL and HOURLY_CHECK_KEY (GitHub → Settings → Secrets and variables → Actions).
+name: Hourly check
+
+on:
+  schedule:
+    # Minute 7, to avoid the busy top of the hour when GitHub often starts scheduled runs late.
+    - cron: '7 * * * *'
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Run the hourly check
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          HOURLY_CHECK_KEY: ${{ secrets.HOURLY_CHECK_KEY }}
+        run: |
+          # A sleeping free server can take up to a minute to wake, so allow two minutes and retry once.
+          curl --fail-with-body --silent --show-error --max-time 120 --retry 1 --retry-delay 30 \
+            -X POST -H "Authorization: Bearer ${HOURLY_CHECK_KEY}" \
+            "${APP_URL%/}/api/hourly-check"
