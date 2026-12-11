@@ -73,6 +73,11 @@ function createGoalsRouter({ database, sendEmail, clock, linkTo, suggestNextStep
       progress,
       nextStep: step ? { id: step.id, title: step.title, isLastTask: progress.tasksLeft === 1 } : null,
       toDoTasks: tasks.filter((task) => !isDone(task)).map((task) => ({ id: task.id, title: task.title })),
+      // The desktop "Up next" card ends with the most recently done task, struck through (design v2).
+      recentlyDoneTasks: tasks.filter(isDone)
+        .sort((first, second) => new Date(second.completedAt) - new Date(first.completedAt))
+        .slice(0, 1)
+        .map((task) => ({ id: task.id, title: task.title })),
       // An ended goal that had started sent the missed-deadline email to the learner and a confirmed person (R13).
       finalEmailSent: goal.status === 'ended' && Boolean(goal.startTime),
     });

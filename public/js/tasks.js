@@ -89,7 +89,7 @@ function render() {
     <div class="screen">
       <div class="top-bar">
         <a href="${isOpen ? '/goal.html' : '/dashboard.html'}" class="icon-link" aria-label="${isOpen ? 'Back to goal' : 'Back to dashboard'}">${icons.back(22)}</a>
-        ${isWaiting ? '<span class="step-count">Step 2 of 2</span>' : ''}
+        <span class="step-count">Step 2 of 2</span>
       </div>
       <div class="stack gap-12">
         <h1 class="title">Break it into daily tasks</h1>

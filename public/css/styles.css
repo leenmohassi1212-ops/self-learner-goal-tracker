@@ -531,6 +531,10 @@ button.task-title:hover { color: var(--accent-text); }
   .dashboard-page .behind-number { font-size: 56px; line-height: 58px; }
   .dashboard-page .behind-text { font-size: 20px; }
   .up-next { display: flex; }
+  .mobile-only { display: none !important; }
+  /* Desktop v2 canvas: the days-left pill is the dark one, and the legend sits left with wider gaps. */
+  .pill-days-left { height: 34px; padding: 0 14px; background: var(--bg-ink); border-color: var(--bg-ink); color: #FFFFFF; }
+  .dashboard-page .progress-legend { justify-content: flex-start; gap: 12px 28px; font-size: 14px; }
   .dashboard-single { max-width: 480px; width: 100%; margin: 0 auto; }
 }
 
@@ -608,3 +612,10 @@ dialog .dialog-actions { display: flex; flex-direction: column; gap: 8px; margin
 .add-task-row { flex-wrap: wrap; }
 .add-task-row > .input { flex: 1 1 0; }
 .add-task-row > .field-error { order: 1; flex-basis: 100%; }
+
+/* Dashboard "Up next": done tasks sit at the bottom, struck through, with a "Done" note (design v2). */
+.up-next .task-row.is-done .task-title { color: var(--text-secondary); text-decoration: line-through; font-weight: 400; }
+.up-next .task-row.is-done .footnote { margin-left: auto; }
+.up-next .task-row { min-height: 52px; gap: 12px; }
+.up-next .task-row .task-title { font-size: 15px; font-weight: 500; }
+.up-next .check-done { width: 24px; height: 24px; margin-left: 0; }

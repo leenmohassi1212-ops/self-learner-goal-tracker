@@ -172,7 +172,7 @@ function renderWaiting() {
 
 // ---------- Active ----------
 
-function statusCard() {
+function statusCard({ showLegend = true } = {}) {
   const { progress } = dashboard;
   const total = Math.max(progress.totalTasks, 1);
   const donePercent = (progress.doneTasks / total) * 100;
@@ -192,11 +192,12 @@ function statusCard() {
           <div class="progress-done" style="width:${donePercent}%"></div>
           <div class="progress-planned" style="left:${plannedPercent}%"></div>
         </div>
-        <div class="progress-legend">
+        ${showLegend ? `<div class="progress-legend">
           <span class="legend-item"><span class="legend-done"></span>Done ${progress.doneTasks}</span>
           <span class="legend-item"><span class="legend-planned"></span>Planned by today ${progress.plannedTasks}</span>
-          <span class="muted">of ${progress.totalTasks}</span>
-        </div>
+          <span class="muted mobile-only">of ${progress.totalTasks}</span>
+          <span class="muted desktop-only">${progress.totalTasks} ${progress.totalTasks === 1 ? "task" : "tasks"} in total</span>
+        </div>` : ""}
       </div>
     </section>`;
 }
@@ -253,34 +254,39 @@ function aiCard() {
 }
 
 function upNextCard() {
-  const { toDoTasks, nextStep, goal } = dashboard;
-  const upcoming = toDoTasks.filter((task) => task.id !== nextStep?.id).slice(0, 4);
-  if (upcoming.length === 0) return '';
+  const { toDoTasks, recentlyDoneTasks = [], nextStep, goal } = dashboard;
+  const upcoming = toDoTasks.filter((task) => task.id !== nextStep?.id).slice(0, 3);
+  if (upcoming.length === 0 && recentlyDoneTasks.length === 0) return '';
+  const toDoRows = upcoming.map((task) => `
+        <li class="task-row" style="padding:0"><span class="checkbox-empty"></span><span class="task-title">${escapeHtml(task.title)}</span></li>`);
+  const doneRows = recentlyDoneTasks.map((task) => `
+        <li class="task-row is-done" style="padding:0"><span class="check-done" aria-hidden="true"><span>${icons.check(14, 3)}</span></span><span class="task-title">${escapeHtml(task.title)}</span><span class="footnote">Done</span></li>`);
   return `
     <section class="card up-next" style="gap:12px;padding:20px 24px">
       <div class="row-between">
         <h2 class="headline">Up next</h2>
         <a href="/tasks.html?goal=${goal.id}" style="font-size:14px;font-weight:700;padding:8px 0">All tasks</a>
       </div>
-      <ul class="task-list" style="border:0">
-        ${upcoming.map((task) => `<li class="task-row" style="padding:0"><span class="checkbox-empty"></span><span class="task-title">${escapeHtml(task.title)}</span></li>`).join('')}
+      <ul class="task-list" style="border:0">${[...toDoRows, ...doneRows].join('')}
       </ul>
     </section>`;
 }
 
 function renderActive() {
   const { goal, chosenPerson: person, progress } = dashboard;
+  // The person-stopped design drops the legend and the AI card (v2 canvas, S4 person stopped).
+  const isStopped = person?.status === "stopped";
   const pills = `
     <span class="pill desktop-only">Deadline ${formatDate(goal.deadline)}</span>
-    <span class="pill">${daysLeftText(progress.daysLeft)}</span>`;
+    <span class="pill pill-days-left">${daysLeftText(progress.daysLeft)}</span>`;
   root.innerHTML = `
     <div class="screen screen-tight">
       ${topStrip()}
       ${header({ small: `Hi ${dashboard.learner.name}`, title: goal.target, pills })}
       ${person && person.status === 'stopped' ? stoppedBanner(person) : ''}
       <div class="dashboard-columns">
-        <div>${statusCard()}${clockCard()}${upNextCard()}</div>
-        <div>${nextStepCard()}${aiCard()}${person ? personRow(person, 'order-person') : ''}</div>
+        <div>${statusCard({ showLegend: !isStopped })}${clockCard()}${upNextCard()}</div>
+        <div>${nextStepCard()}${isStopped ? "" : aiCard()}${person ? personRow(person, 'order-person') : ''}</div>
       </div>
     </div>`;
   wireActive();

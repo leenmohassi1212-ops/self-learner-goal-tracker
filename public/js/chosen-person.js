@@ -63,17 +63,18 @@ function renderRequest(answer) {
   root.querySelector('[data-stop]').addEventListener('click', stop);
 }
 
-function render(answer) {
+function render(answer, { justConfirmed = false } = {}) {
   const name = answer.learnerName;
   if (answer.state === 'request') {
     renderRequest(answer);
   } else if (answer.state === 'confirmed') {
-    // Every warning email links here, so the stop button stays available after confirming (N7).
+    // Right after confirming, the screen is exactly the v2 canvas "You're in". Every warning email links back
+    // here, so when the page is opened again later the stop button is shown, or the email's stop link would do nothing (N7).
     resultScreen({
       ring: `<div class="result-ring result-ring-success"><div>${icons.check(30, 2.6)}</div></div>`,
       heading: "You're in",
       sentence: `${name}'s goal starts now. You'll hear from us only after 48 hours without a finished task — and once if the deadline is missed.`,
-      footer: stopButton(),
+      footer: justConfirmed ? '' : stopButton(),
     });
   } else if (answer.state === 'stopped') {
     resultScreen({
@@ -93,7 +94,7 @@ function render(answer) {
 async function confirm(button) {
   try {
     const answer = await whileBusy(button, 'Confirming…', () => api('POST', `/chosen-person/${encodeURIComponent(linkValue)}/confirm`));
-    render(answer);
+    render(answer, { justConfirmed: true });
   } catch {
     showErrorScreen(root, { ...recordFailed, onRetry: start });
   }
