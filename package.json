@@ -16,7 +16,8 @@
     "create-tables": "node --env-file=.env scripts/create-tables.js",
     "check-tables": "node --env-file=.env scripts/check-tables.js",
     "seed-demo": "node --env-file=.env scripts/seed-demo.js",
-    "trigger-check": "node --env-file=.env scripts/trigger-hourly-check.js"
+    "trigger-check": "node --env-file=.env scripts/trigger-hourly-check.js",
+    "test-email": "node --env-file=.env scripts/send-test-email.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

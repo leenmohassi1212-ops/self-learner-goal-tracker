@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-const { createMailjetSender } = require('../server/email-sender');
+const { createMailjetSender, createBrevoSender } = require('../server/email-sender');
 
 const email = { to: { email: 'person@example.test', name: 'Sara' }, subject: 'Hello', text: 'Plain', html: '<p>Rich</p>' };
 
@@ -48,4 +48,28 @@ test('Mailjet: a 200 answer that marks the message as an error still throws', as
 
 test('Mailjet: missing keys stop the app at start-up', () => {
   assert.throws(() => createMailjetSender({ apiKey: 'a', senderAddress: 'b' }), /MAILJET_SECRET_KEY/);
+});
+
+test('Brevo fallback: sends one message with both text and HTML, signed with the API key', async () => {
+  const fake = fakeFetch(201, { messageId: 'abc' });
+  await createBrevoSender({ apiKey: 'brevo-key', senderAddress: 'owner@example.test', fetchImplementation: fake.fetchImplementation })(email);
+
+  assert.strictEqual(fake.calls.length, 1);
+  const { url, options } = fake.calls[0];
+  assert.strictEqual(url, 'https://api.brevo.com/v3/smtp/email');
+  assert.strictEqual(options.headers['api-key'], 'brevo-key');
+  const body = JSON.parse(options.body);
+  assert.deepStrictEqual(body.sender, { name: 'Goal Tracker', email: 'owner@example.test' });
+  assert.deepStrictEqual(body.to, [{ email: 'person@example.test', name: 'Sara' }]);
+  assert.strictEqual(body.textContent, 'Plain');
+  assert.strictEqual(body.htmlContent, '<p>Rich</p>');
+});
+
+test('Brevo fallback: a refused email throws with the status only', async () => {
+  const fake = fakeFetch(401, { message: 'person@example.test unauthorised' });
+  const sendEmail = createBrevoSender({ apiKey: 'brevo-key', senderAddress: 'owner@example.test', fetchImplementation: fake.fetchImplementation });
+  await assert.rejects(sendEmail(email), (error) => {
+    assert.strictEqual(error.message, 'Brevo refused the email with status 401');
+    return true;
+  });
 });
