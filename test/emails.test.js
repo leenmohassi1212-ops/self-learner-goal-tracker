@@ -44,7 +44,7 @@ test('N3: the learner\'s warning calls the risk an estimate', () => {
 
 test('R8: the confirmation request states the deadline', () => {
   const email = emails.confirmationRequest({
-    learnerName: 'Leen', goalTarget: 'Goal', deadline: '2026-12-31', pageUrl: 'https://goal-tracker.test/chosen-person.html?link=abc',
+    personName: 'Sara', learnerName: 'Leen', goalTarget: 'Goal', deadline: '2026-12-31', pageUrl: 'https://goal-tracker.test/chosen-person.html?link=abc',
   });
   assert.match(email.text, /31 December 2026/);
 });
@@ -74,4 +74,15 @@ test('A24: time since the last task reads naturally', () => {
   assert.strictEqual(emails.formatHours(48), '2 days');
   assert.strictEqual(emails.formatHours(49), '2 days and 1 hour');
   assert.strictEqual(emails.formatHours(5), '5 hours');
+});
+
+test("the request uses the owner's wording, greets the person and keeps the link", () => {
+  const email = emails.confirmationRequest({
+    personName: 'Sara', learnerName: 'Leen', goalTarget: 'Goal', deadline: '2026-12-31', pageUrl: 'https://goal-tracker.test/chosen-person.html?link=abc',
+  });
+  assert.match(email.text, /^Hi Sara,/);
+  assert.match(email.text, /selected by Leen to be their accountability partner/);
+  assert.match(email.text, /48 hours without finishing a task/);
+  assert.ok(email.text.includes('https://goal-tracker.test/chosen-person.html?link=abc'));
+  assert.match(email.text, /Best regards,\nGoal Tracker Team$/);
 });

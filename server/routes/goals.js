@@ -202,6 +202,7 @@ function createGoalsRouter({ database, sendEmail, clock, linkTo, suggestNextStep
         await sendEmail({
           to: { email, name },
           ...emails.confirmationRequest({
+            personName: name,
             learnerName: learner.name,
             goalTarget: goal.target,
             deadline: goal.deadline,

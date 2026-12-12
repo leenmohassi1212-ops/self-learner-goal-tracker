@@ -30,17 +30,20 @@ function formatHours(totalHours) {
 
 // Builds one email from paragraphs, a link and optional small print, as both text and HTML.
 // Each small-print line has a text form and an HTML form.
-function composeEmail({ subject, paragraphs, link, smallPrint = [] }) {
+function composeEmail({ subject, paragraphs, link, smallPrint = [], signOff }) {
   const textParts = [...paragraphs];
   if (link) textParts.push(`${link.label}: ${link.url}`);
   textParts.push(...smallPrint.map((line) => line.text));
-  textParts.push(`— ${appName}`);
+  textParts.push(signOff || `— ${appName}`);
 
   const htmlParagraphs = paragraphs
     .map((paragraph) => `<p style="margin:0 0 16px;font-size:16px;line-height:24px">${escapeHtml(paragraph)}</p>`)
     .join('');
   const htmlLink = link
     ? `<p style="margin:0 0 24px"><a href="${escapeHtml(link.url)}" style="display:inline-block;padding:12px 20px;border-radius:12px;background:#2F54EB;color:#FFFFFF;font-weight:600;text-decoration:none">${escapeHtml(link.label)}</a></p>`
+    : '';
+  const htmlSignOff = signOff
+    ? `<p style="margin:0 0 16px;font-size:16px;line-height:24px">${escapeHtml(signOff).replace(/\n/g, '<br>')}</p>`
     : '';
   const htmlSmallPrint = smallPrint
     .map((line) => `<p style="margin:0 0 8px;font-size:13px;line-height:19px;color:#5A6478">${line.html}</p>`)
@@ -49,7 +52,7 @@ function composeEmail({ subject, paragraphs, link, smallPrint = [] }) {
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#F4F6FA;font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;color:#0B1324">
 <div style="max-width:520px;margin:0 auto;background:#FFFFFF;border:1px solid #E3E7EF;border-radius:20px;padding:24px">
 <p style="margin:0 0 20px;font-size:14px;font-weight:700">${appName}</p>
-${htmlParagraphs}${htmlLink}${htmlSmallPrint}
+${htmlParagraphs}${htmlLink}${htmlSignOff}${htmlSmallPrint}
 </div></body></html>`;
 
   return { subject, text: textParts.join('\n\n'), html };
@@ -64,16 +67,21 @@ function stopLine(stopUrl) {
 }
 
 // R8: the request states the deadline, so the chosen person agrees knowing it.
-function confirmationRequest({ learnerName, goalTarget, deadline, pageUrl }) {
-  const email = composeEmail({
+// The owner's own wording (2026-12-12). Two additions keep the rules: the goal and its deadline (R8),
+// and the exact rule for when reminders come (48 hours without a task, one final email; N6).
+function confirmationRequest({ personName, learnerName, goalTarget, deadline, pageUrl }) {
+  return composeEmail({
     subject: `${learnerName} picked you to keep them on track`,
     paragraphs: [
-      `${learnerName} is working toward "${goalTarget}" with a deadline of ${formatDeadline(deadline)}, and wants someone who'll notice if they fall behind.`,
-      "If you agree, you'll get an email only after 48 hours with no task done, and one final email if the deadline is missed. Nothing is sent until you confirm.",
+      `Hi ${personName},`,
+      `You've been selected by ${learnerName} to be their accountability partner on Goal Tracker!`,
+      `Their goal: "${goalTarget}", with a deadline of ${formatDeadline(deadline)}.`,
+      `If you accept this invitation, you'll receive a reminder whenever ${learnerName} goes 48 hours without finishing a task, and one final email if they miss the deadline.`,
+      'Your support can help them stay motivated and on track!',
     ],
-    link: { label: 'See the request', url: pageUrl },
+    link: { label: 'See the invitation', url: pageUrl },
+    signOff: 'Best regards,\nGoal Tracker Team',
   });
-  return email;
 }
 
 function warningToLearner({ learnerName, goalTarget, hoursSinceLastTask, hasTickedTask, riskLabel, chosenPersonName, dashboardUrl }) {
