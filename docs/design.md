@@ -71,6 +71,8 @@ Copy this into the stylesheet as-is. All text/background pairs pass WCAG AA (4.5
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 
+/* Since 2026-12-12 these dark values apply only when the learner picks Dark in Settings
+   (:root[data-theme="dark"] in styles.css), not from the computer's own setting. Light is the default. */
 @media (prefers-color-scheme: dark) {
   :root {
     --bg-base: #0B1020;

@@ -3,7 +3,7 @@
 
 import { icons } from './icons.js';
 import {
-  api, escapeHtml, formatDate, initialOf, plural, showErrorScreen, showToast, askToConfirm, whileBusy,
+  api, applyTheme, escapeHtml, formatDate, initialOf, plural, showErrorScreen, showToast, askToConfirm, whileBusy,
 } from './page.js';
 
 const root = document.getElementById('root');
@@ -38,6 +38,7 @@ function accountMenu() {
       <button type="button" class="avatar" data-account aria-label="Account" aria-expanded="false" aria-haspopup="true">${initialOf(dashboard.learner.name)}</button>
       <div class="account-menu-panel" data-account-panel hidden>
         <p>Logged in as ${escapeHtml(dashboard.learner.name)}</p>
+        <a href="/settings.html">${icons.gear(18)}Settings</a>
         <button type="button" data-log-out>Log out</button>
       </div>
     </div>`;
@@ -468,6 +469,8 @@ function render() {
 
 async function reload() {
   dashboard = await api('GET', '/dashboard');
+  // The account's choice wins, so a new device picks it up after log-in.
+  applyTheme(dashboard.learner.theme);
   render();
 }
 

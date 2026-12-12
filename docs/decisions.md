@@ -1,5 +1,13 @@
 # Decisions
 
+## 2026-12-12: a Settings page — Light or Dark, change email, optional phone number
+
+- **The owner asked for an account Settings page** with a choice of light or dark, a way to change the account email, and a place to add a phone number. It opens from the account menu (avatar → Settings). This reverses two earlier calls: the 2026-11-12 entry below rejected a settings page as unrequested, and `screens.md` listed "a settings area" as not built; both now point here. It is a sixth page, so A14's five-screen count no longer holds exactly.
+- **Theme:** light stays the default, so the site still matches the v2 canvas unless a learner chooses otherwise. Earlier the same day the site was made always light because the dark colors appeared on their own on the owner's dark-mode computer; now dark applies only when picked, never from the computer's setting. The colors are the dark tokens already in `design.md`, so none were invented; one helper color was added for ticks on solid green or red fills, which would be unreadable in white on the lighter dark-mode green. The choice is saved on the account so it follows the learner to other devices; the browser keeps a copy so the page doesn't flash light first.
+- **Changing email needs the current password,** so someone at an unlocked computer can't take the account, and it logs out the account's other devices. A taken address is refused.
+- **Phone number is optional and only stored and shown.** Nothing is sent to it: texting would need a paid service (`rules.md`). It is tidied to digits with an optional leading +, 7 to 15 digits.
+- **New fields:** phone number and theme on the learner (`data-model.md`), added to the live database with `add column if not exists` so existing accounts were untouched. Seven tests cover the new account addresses.
+
 ## 2026-12-12: email service changed from Brevo to Mailjet
 
 - **The owner asked to replace Brevo with Mailjet** while setting up the accounts to go live. Mailjet also sends from one verified address with no purchased domain and has a web API, so it is still called with Node's built-in fetch and no email library was added (`rules.md`). Resend was rejected because without an owned domain it only sends to the owner's own address, so chosen people would never get emails; Gmail directly was rejected because it needs a new library.

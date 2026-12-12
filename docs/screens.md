@@ -14,4 +14,4 @@ S5 Chosen person page: opened from an email link with no login. They confirm, or
 
 Emails are not screens, but five exist: the confirmation request, the no-task warning to the learner, the no-task warning to the chosen person, the missed-deadline email to both, and the password reset. Serve R1, R8, R9, R13, N6.
 
-Not building: analytics or history pages, a settings area, an admin area, a page for the chosen person to view progress, a native mobile app, or browser push notifications.
+Not building: analytics or history pages, a settings area (changed 2026-12-12: a small Settings page for theme, email and phone was added at the owner's request; see `decisions.md`), an admin area, a page for the chosen person to view progress, a native mobile app, or browser push notifications.

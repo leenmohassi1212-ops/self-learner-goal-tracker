@@ -114,6 +114,65 @@ function createAuthRouter({ database, sendEmail, clock, linkTo }) {
     response.json(result.rows[0]);
   });
 
+  // ---------- Account settings ----------
+
+  router.get('/account', requireLearner, async (request, response) => {
+    const result = await database.query(
+      'select name, email, phone_number as "phoneNumber", theme from learner where id = $1',
+      [request.session.learnerId],
+    );
+    response.json(result.rows[0]);
+  });
+
+  // A new email needs the current password, so someone at an unlocked computer can't take the account.
+  router.put('/account/email', requireLearner, async (request, response) => {
+    const email = normaliseEmail(request.body.email);
+    const password = String(request.body.password || '');
+    if (!looksLikeEmail(email)) throw new UserFacingError(400, 'Enter an email address like you@example.com.', { field: 'email' });
+
+    const result = await database.query('select email, password_hash from learner where id = $1', [request.session.learnerId]);
+    const learner = result.rows[0];
+    if (email === learner.email) throw new UserFacingError(400, "That's already your email.", { field: 'email' });
+    // 400, not 401: a 401 would send the browser back to the log-in screen.
+    if (!(await bcrypt.compare(password, learner.password_hash))) {
+      throw new UserFacingError(400, "That password isn't right. Try again.", { field: 'password' });
+    }
+    const updated = await database.query(
+      `update learner set email = $1, password_reset_hash = null, password_reset_expires_at = null
+       where id = $2 and not exists (select 1 from learner where email = $1) returning id`,
+      [email, request.session.learnerId],
+    );
+    if (!updated.rows[0]) throw new UserFacingError(409, 'Another account already uses that email.', { field: 'email' });
+    // Other devices logged in to this account are logged out; this one stays in.
+    await database.query(
+      `delete from login_session where (sess::jsonb ->> 'learnerId')::int = $1 and sid <> $2`,
+      [request.session.learnerId, request.sessionID],
+    );
+    response.json({ email });
+  });
+
+  // Optional. Kept as digits with an optional leading +; nothing is ever sent to it.
+  router.put('/account/phone', requireLearner, async (request, response) => {
+    const typed = String(request.body.phoneNumber ?? '').trim();
+    let phoneNumber = null;
+    if (typed) {
+      const cleaned = typed.replace(/[\s().-]/g, '');
+      if (!/^\+?\d{7,15}$/.test(cleaned)) {
+        throw new UserFacingError(400, 'Enter a phone number like +962 79 123 4567.', { field: 'phoneNumber' });
+      }
+      phoneNumber = cleaned;
+    }
+    await database.query('update learner set phone_number = $1 where id = $2', [phoneNumber, request.session.learnerId]);
+    response.json({ phoneNumber });
+  });
+
+  router.put('/account/theme', requireLearner, async (request, response) => {
+    const { theme } = request.body;
+    if (theme !== 'light' && theme !== 'dark') throw new UserFacingError(400, 'Pick Light or Dark.', { field: 'theme' });
+    await database.query('update learner set theme = $1 where id = $2', [theme, request.session.learnerId]);
+    response.json({ theme });
+  });
+
   // R1: the answer is the same whether or not the account exists.
   router.post('/password-reset/request', async (request, response) => {
     const email = normaliseEmail(request.body.email);

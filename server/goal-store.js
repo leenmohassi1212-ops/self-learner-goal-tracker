@@ -4,7 +4,7 @@ const { deadlineMoment } = require('./time');
 const { UserFacingError } = require('./user-facing-error');
 
 const learnerColumns = `
-  id, email, name, time_zone as "timeZone", career_note as "careerNote"`;
+  id, email, name, time_zone as "timeZone", career_note as "careerNote", theme`;
 
 const goalColumns = `
   g.id, g.learner_id as "learnerId", g.target, g.goal_type as "goalType", g.deadline,

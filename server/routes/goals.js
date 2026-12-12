@@ -56,7 +56,7 @@ function createGoalsRouter({ database, sendEmail, clock, linkTo, suggestNextStep
     const learner = await store.findLearner(database, request.session.learnerId);
     let goal = await store.findNewestGoal(database, learner.id);
     if (!goal) {
-      response.json({ learner: { name: learner.name }, state: 'none' });
+      response.json({ learner: { name: learner.name, theme: learner.theme }, state: 'none' });
       return;
     }
     goal = await store.endGoalIfDeadlinePassed(database, goal, learner.timeZone, now);
@@ -66,7 +66,7 @@ function createGoalsRouter({ database, sendEmail, clock, linkTo, suggestNextStep
     const step = nextStep(tasks, goal.pickedTaskId);
 
     response.json({
-      learner: { name: learner.name },
+      learner: { name: learner.name, theme: learner.theme },
       state: goal.status,
       goal: publicGoal(goal),
       chosenPerson: publicChosenPerson(person),

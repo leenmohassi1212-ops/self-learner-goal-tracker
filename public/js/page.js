@@ -45,6 +45,15 @@ export async function api(method, path, body) {
   return parsed;
 }
 
+// Light or dark, as chosen in Settings. Kept in this browser too so theme.js can apply it before the page draws.
+export function applyTheme(theme) {
+  const dark = theme === 'dark';
+  if (dark) document.documentElement.dataset.theme = 'dark';
+  else delete document.documentElement.dataset.theme;
+  document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', dark ? 'dark' : 'light');
+  try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch { /* storage blocked */ }
+}
+
 // 'YYYY-MM-DD' → '31 Dec 2026' (or '31 December 2026' with long: true).
 export function formatDate(dateText, { long = false } = {}) {
   const [year, month, day] = dateText.split('-').map(Number);

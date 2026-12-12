@@ -36,11 +36,46 @@
   --radius-button: 14px;
   --radius-pill: 999px;
 
+  --on-status: #FFFFFF;          /* ticks and icons on a solid green or red fill */
+
   --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 
-/* Always light, like the v2 design canvas: the owner chose this on 2026-12-12 (the dark tokens in design.md are not used). */
+/* Light is the default, like the v2 design canvas. Dark applies only when the learner picks it in Settings
+   (owner's choice, 2026-12-12), never from the computer's own setting. Colors are the dark tokens in design.md. */
+:root[data-theme="dark"] {
+  --bg-base: #0B1020;
+  --bg-surface: #151B2E;
+  --bg-subtle: #1F2740;
+  --bg-pressed: #29324D;
+  --bg-ink: #1F2A4D;
+  --text-primary: #F2F4F8;
+  --text-secondary: #A3ACBF;
+  --text-on-ink-label: #B9C6FF;
+  --text-disabled: #5A6478;
+  --text-placeholder: #8B94A8;
+  --accent: #4D6FFF;
+  --accent-hover: #6683FF;
+  --accent-pressed: #7F97FF;
+  --accent-text: #9DB0FF;
+  --accent-soft: #1E2A55;
+  --success: #4ADE80;
+  --success-soft: #12301F;
+  --warning: #FBBF24;
+  --warning-bar: #F59E0B;
+  --warning-soft: #33260F;
+  --danger: #F87171;
+  --danger-soft: #3A1717;
+  --danger-border: #5C2626;
+  --danger-text-strong: #FCA5A5;
+  --border: #2A3350;
+  --checkbox-border: #4A5578;
+  --dashed-border: #3A4466;
+  --track-ended: #2A3350;
+  --on-status: #0B1020;
+  color-scheme: dark;
+}
 
 * { box-sizing: border-box; }
 
@@ -330,7 +365,7 @@ button.task-title:hover { color: var(--accent-text); }
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .check-done span {
-  width: 24px; height: 24px; border-radius: 8px; background: var(--success); color: #FFFFFF;
+  width: 24px; height: 24px; border-radius: 8px; background: var(--success); color: var(--on-status);
   display: flex; align-items: center; justify-content: center;
 }
 
@@ -425,7 +460,7 @@ button.task-title:hover { color: var(--accent-text); }
 .stopped-banner strong { font-size: 16px; color: var(--danger-text-strong); }
 .stopped-banner span { font-size: 14px; line-height: 21px; color: var(--danger-text-strong); }
 .stopped-banner .alert-tile {
-  width: 36px; height: 36px; border-radius: 10px; background: var(--danger); color: #FFFFFF;
+  width: 36px; height: 36px; border-radius: 10px; background: var(--danger); color: var(--on-status);
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
 .stopped-banner a, .stopped-banner button {
@@ -448,7 +483,7 @@ button.task-title:hover { color: var(--accent-text); }
 }
 .outcome-ring-success { background: var(--success-soft); }
 .outcome-ring-success > div {
-  width: 56px; height: 56px; border-radius: var(--radius-pill); background: var(--success); color: #FFFFFF;
+  width: 56px; height: 56px; border-radius: var(--radius-pill); background: var(--success); color: var(--on-status);
   display: flex; align-items: center; justify-content: center;
 }
 .outcome-ring-danger { background: var(--danger-soft); color: var(--danger); }
@@ -551,7 +586,7 @@ button.task-title:hover { color: var(--accent-text); }
   color: var(--text-secondary); display: flex; align-items: center; justify-content: center;
 }
 .result-ring-success { background: var(--success-soft); }
-.result-ring-success > div { border-radius: 50%; background: var(--success); color: #FFFFFF; border: 0; }
+.result-ring-success > div { border-radius: 50%; background: var(--success); color: var(--on-status); border: 0; }
 
 .what-list { padding: 8px 18px; gap: 0; }
 .what-list > div { display: flex; gap: 14px; align-items: center; min-height: 64px; border-bottom: 1px solid var(--border); }
@@ -588,3 +623,13 @@ dialog .dialog-actions { display: flex; flex-direction: column; gap: 8px; margin
 .up-next .task-row { min-height: 52px; gap: 12px; }
 .up-next .task-row .task-title { font-size: 15px; font-weight: 500; }
 .up-next .check-done { width: 24px; height: 24px; margin-left: 0; }
+
+/* ---------- Settings ---------- */
+
+.saved-note { display: flex; align-items: center; gap: 6px; color: var(--success); font-weight: 600; }
+.current-email { color: var(--text-primary); font-weight: 600; overflow-wrap: anywhere; }
+.account-menu-panel a {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; border-radius: 10px; padding: 0 10px;
+  color: var(--text-primary); font-size: 15px; font-weight: 600;
+}
+.account-menu-panel a:hover { background: var(--bg-subtle); color: var(--text-primary); }

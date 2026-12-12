@@ -12,6 +12,10 @@ create table if not exists learner (
   created_at timestamptz not null default now()
 );
 
+-- Account settings (added 2026-12-12). "add column if not exists" also updates a database made before them.
+alter table learner add column if not exists phone_number text;   -- optional, only shown in settings; nothing is sent to it
+alter table learner add column if not exists theme text not null default 'light' check (theme in ('light', 'dark'));
+
 create table if not exists goal (
   id serial primary key,
   learner_id integer not null references learner(id) on delete cascade,

@@ -3,7 +3,7 @@
 No schema here, only what the app knows about.
 
 ## Learner
-Email, protected password, name, timezone, career note (optional, entered on the Goal screen, only used for the AI suggestion), protected password-reset value and its expiry (empty unless a reset was asked for).
+Email, protected password, name, timezone, career note (optional, entered on the Goal screen, only used for the AI suggestion), protected password-reset value and its expiry (empty unless a reset was asked for), phone number (optional, entered in Settings, only shown there; nothing is sent to it), theme (light or dark, light unless changed in Settings). The last two were added on 2026-12-12 at the owner's request (`decisions.md`).
 
 ## Goal
 Target, type (exam or self-set), start time (empty until the chosen person confirms), deadline, status (waiting, active, completed, or ended), picked next step (optional, points to one Task).
