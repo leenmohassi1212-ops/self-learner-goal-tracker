@@ -63,6 +63,35 @@ function createBrevoSender({ apiKey, senderAddress, senderName = 'Goal Tracker',
   };
 }
 
+const emailJsAddress = 'https://api.emailjs.com/api/v1.0/email/send';
+
+// EmailJS sends through the owner's own Gmail account, connected in the EmailJS dashboard: no phone check,
+// no domain. Its template must use {{to_email}} as "To", {{subject}} as the subject and {{{html}}} as the body.
+function createEmailJsSender({ serviceId, templateId, publicKey, privateKey, fetchImplementation = fetch }) {
+  if (!serviceId || !templateId || !publicKey || !privateKey) {
+    throw new Error('EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY and EMAILJS_PRIVATE_KEY must all be set');
+  }
+  return async function sendEmail({ to, subject, text, html }) {
+    const response = await fetchImplementation(emailJsAddress, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        service_id: serviceId,
+        template_id: templateId,
+        user_id: publicKey,
+        accessToken: privateKey,
+        template_params: { to_email: to.email, to_name: to.name || '', subject, html, text },
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!response.ok) {
+      // The answer is a short sentence from EmailJS without addresses, which helps when setting it up.
+      const reason = (await response.text().catch(() => '')).slice(0, 120);
+      throw new Error(`EmailJS refused the email with status ${response.status}${reason ? `: ${reason}` : ""}`);
+    }
+  };
+}
+
 // For running on your own computer without an email service: prints the email instead of sending it.
 function createConsoleSender() {
   return async function sendEmail({ to, subject, text }) {
@@ -70,4 +99,4 @@ function createConsoleSender() {
   };
 }
 
-module.exports = { createMailjetSender, createBrevoSender, createConsoleSender };
+module.exports = { createMailjetSender, createBrevoSender, createEmailJsSender, createConsoleSender };

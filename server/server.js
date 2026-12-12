@@ -1,6 +1,6 @@
 const { createApp } = require('./app');
 const { createDatabase } = require('./db');
-const { createMailjetSender, createBrevoSender, createConsoleSender } = require('./email-sender');
+const { createMailjetSender, createBrevoSender, createEmailJsSender, createConsoleSender } = require('./email-sender');
 const { createAiSuggester } = require('./ai');
 
 // Every secret comes from environment settings, never the repo (rules.md). See .env.example for the names.
@@ -23,9 +23,17 @@ const database = createDatabase(required('DATABASE_URL'));
 if (environment.EMAIL_MODE === 'console' && isProduction) {
   console.warn('PREVIEW MODE: EMAIL_MODE=console — no emails are sent; they are printed in this log.');
 }
-// EMAIL_SERVICE picks the sender: mailjet (the default) or brevo, the fallback.
+// EMAIL_SERVICE picks the sender: mailjet (the default), brevo or emailjs.
 function createEmailSender() {
   if (environment.EMAIL_MODE === 'console') return createConsoleSender();
+  if (environment.EMAIL_SERVICE === 'emailjs') {
+    return createEmailJsSender({
+      serviceId: required('EMAILJS_SERVICE_ID'),
+      templateId: required('EMAILJS_TEMPLATE_ID'),
+      publicKey: required('EMAILJS_PUBLIC_KEY'),
+      privateKey: required('EMAILJS_PRIVATE_KEY'),
+    });
+  }
   if (environment.EMAIL_SERVICE === 'brevo') {
     return createBrevoSender({ apiKey: required('BREVO_API_KEY'), senderAddress: required('EMAIL_SENDER_ADDRESS') });
   }

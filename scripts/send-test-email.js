@@ -1,10 +1,10 @@
 // Sends one test email through the configured service (Mailjet, or Brevo with EMAIL_SERVICE=brevo)
 // to EMAIL_SENDER_ADDRESS itself — the owner's own address, never anyone else's (rules.md).
 // Run: npm run test-email
-const { createMailjetSender, createBrevoSender } = require('../server/email-sender');
+const { createMailjetSender, createBrevoSender, createEmailJsSender } = require('../server/email-sender');
 
 const environment = process.env;
-const service = environment.EMAIL_SERVICE === 'brevo' ? 'Brevo' : 'Mailjet';
+const service = { brevo: 'Brevo', emailjs: 'EmailJS' }[environment.EMAIL_SERVICE] || 'Mailjet';
 const to = environment.EMAIL_SENDER_ADDRESS;
 
 if (!to) {
@@ -12,7 +12,9 @@ if (!to) {
   process.exit(1);
 }
 
-const sendEmail = service === 'Brevo'
+const sendEmail = service === 'EmailJS'
+  ? createEmailJsSender({ serviceId: environment.EMAILJS_SERVICE_ID, templateId: environment.EMAILJS_TEMPLATE_ID, publicKey: environment.EMAILJS_PUBLIC_KEY, privateKey: environment.EMAILJS_PRIVATE_KEY })
+  : service === 'Brevo'
   ? createBrevoSender({ apiKey: environment.BREVO_API_KEY, senderAddress: to })
   : createMailjetSender({ apiKey: environment.MAILJET_API_KEY, secretKey: environment.MAILJET_SECRET_KEY, senderAddress: to });
 

@@ -73,3 +73,24 @@ test('Brevo fallback: a refused email throws with the status only', async () => 
     return true;
   });
 });
+
+test('EmailJS: sends one message through the connected Gmail with the template fields', async () => {
+  const fake = fakeFetch(200, null);
+  const { createEmailJsSender } = require('../server/email-sender');
+  await createEmailJsSender({ serviceId: 'service_x', templateId: 'template_y', publicKey: 'public', privateKey: 'private', fetchImplementation: fake.fetchImplementation })(email);
+  const { url, options } = fake.calls[0];
+  assert.strictEqual(url, 'https://api.emailjs.com/api/v1.0/email/send');
+  const body = JSON.parse(options.body);
+  assert.deepStrictEqual(
+    { service_id: body.service_id, template_id: body.template_id, user_id: body.user_id, accessToken: body.accessToken },
+    { service_id: 'service_x', template_id: 'template_y', user_id: 'public', accessToken: 'private' },
+  );
+  assert.deepStrictEqual(body.template_params, { to_email: 'person@example.test', to_name: 'Sara', subject: 'Hello', html: '<p>Rich</p>', text: 'Plain' });
+});
+
+test('EmailJS: a refused email throws', async () => {
+  const fake = { fetchImplementation: async () => ({ ok: false, status: 403, text: async () => 'API calls are disabled for non-browser applications' }) };
+  const { createEmailJsSender } = require('../server/email-sender');
+  const sendEmail = createEmailJsSender({ serviceId: 's', templateId: 't', publicKey: 'p', privateKey: 'k', fetchImplementation: fake.fetchImplementation });
+  await assert.rejects(sendEmail(email), /status 403: API calls are disabled/);
+});
